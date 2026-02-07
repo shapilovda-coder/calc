@@ -1,0 +1,721 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>ARTALICO — калькулятор для дилеров</title>
+  <style>
+    :root{
+      --bg:#0b0f19; --card:#11182a; --muted:#7f8aa3; --text:#e8eefc;
+      --line:#22304d; --accent:#6aa7ff; --danger:#ff6a6a; --ok:#73ffb0;
+      --chip:#1a2540;
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0; font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial;
+      background:linear-gradient(180deg,#070a12 0%, #0b1020 100%);
+      color:var(--text);
+    }
+    header{
+      padding:22px 16px; border-bottom:1px solid var(--line);
+      position:sticky; top:0; background:rgba(11,15,25,.85); backdrop-filter: blur(10px);
+      z-index:10;
+    }
+    .wrap{max-width:1200px; margin:0 auto;}
+    h1{margin:0 0 6px; font-size:18px; font-weight:800; letter-spacing:.3px;}
+    .sub{color:var(--muted); font-size:13px;}
+    main{padding:16px;}
+    .grid{display:grid; grid-template-columns: 1.55fr 1fr; gap:16px;}
+    @media (max-width: 980px){ .grid{grid-template-columns:1fr;} header{position:static;} }
+    .card{
+      background:rgba(17,24,42,.85);
+      border:1px solid var(--line);
+      border-radius:14px;
+      overflow:hidden;
+      box-shadow: 0 20px 60px rgba(0,0,0,.35);
+    }
+    .card .hd{
+      padding:12px 14px; border-bottom:1px solid var(--line);
+      display:flex; align-items:center; justify-content:space-between; gap:10px;
+    }
+    .card .bd{padding:14px;}
+    .btn{
+      border:1px solid var(--line);
+      background:linear-gradient(180deg,#16213b 0%, #101a30 100%);
+      color:var(--text);
+      border-radius:12px;
+      padding:10px 12px;
+      cursor:pointer;
+      font-weight:700;
+    }
+    .btn:hover{border-color:#2f4472}
+    .btn.primary{background:linear-gradient(180deg,#2a67ff 0%, #1b4bd6 100%); border-color:#2f6bff}
+    .btn.danger{background:linear-gradient(180deg,#ff5a5a 0%, #cc3535 100%); border-color:#ff6a6a}
+    .btn.small{padding:6px 10px; border-radius:10px; font-size:12px;}
+    .row{display:grid; gap:10px;}
+    label{display:block; font-size:12px; color:var(--muted); margin-bottom:6px;}
+    input, select, textarea{
+      width:100%;
+      background:#0c1222;
+      border:1px solid #22304d;
+      border-radius:12px;
+      padding:10px 10px;
+      color:var(--text);
+      outline:none;
+    }
+    input:focus, select:focus, textarea:focus{border-color:#3c67c7; box-shadow:0 0 0 3px rgba(106,167,255,.18)}
+    textarea{min-height:140px; resize:vertical;}
+    .two{display:grid; grid-template-columns:1fr 1fr; gap:10px;}
+    .three{display:grid; grid-template-columns:1fr 1fr 1fr; gap:10px;}
+    .four{display:grid; grid-template-columns:1fr 1fr 1fr 1fr; gap:10px;}
+    .chips{display:flex; flex-wrap:wrap; gap:8px;}
+    .chip{
+      background:var(--chip);
+      border:1px solid var(--line);
+      color:var(--text);
+      border-radius:999px;
+      padding:6px 10px;
+      font-size:12px;
+      display:flex; gap:6px; align-items:center;
+    }
+    .chip b{color:#cfe0ff; font-weight:800}
+    table{width:100%; border-collapse:collapse; font-size:13px;}
+    th,td{border-bottom:1px solid var(--line); padding:10px 8px; vertical-align:top;}
+    th{color:#cfe0ff; text-align:left; font-size:12px; font-weight:800;}
+    .muted{color:var(--muted)}
+    .right{text-align:right}
+    .sep{height:1px; background:var(--line); margin:12px 0}
+    .mini{font-size:12px; color:var(--muted)}
+    .mono{font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;}
+    .pill{
+      display:inline-flex; align-items:center; gap:8px;
+      border:1px solid var(--line); background:#0c1222;
+      padding:8px 10px; border-radius:12px;
+    }
+    .pill input{padding:8px 10px}
+  </style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <h1>ARTALICO — калькулятор для дилеров</h1>
+    <div class="sub">Быстрый онлайн-расчёт стоимости изделий и опционального монтажа.</div>
+  </div>
+</header>
+
+<main class="wrap">
+  <div class="grid">
+    <!-- LEFT -->
+    <section class="card">
+      <div class="hd">
+        <div>
+          <div style="font-weight:900">Полотна</div>
+          <div class="mini">Добавляйте полотна, указывайте размеры проёма и вид монтажа по ширине и по высоте.</div>
+        </div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button class="btn small" id="btnAdd">+ Добавить полотно</button>
+          <button class="btn small" id="btnClear">Очистить</button>
+        </div>
+      </div>
+      <div class="bd">
+        <div id="items"></div>
+      </div>
+    </section>
+
+    <!-- RIGHT -->
+    <aside class="card">
+      <div class="hd">
+        <div>
+          <div style="font-weight:900">Параметры расчёта</div>
+          <div class="mini">Выберите привод и управление. Монтаж и скидку/наценку можно добавить отдельно.</div>
+        </div>
+        <button class="btn primary small" id="btnCalc">Пересчитать</button>
+      </div>
+      <div class="bd">
+        <div class="row">
+          <div class="two">
+            <div>
+              <label>Бренд</label>
+              <select id="brand" disabled>
+                <option value="ARTALICO" selected>ARTALICO</option>
+              </select>
+              <div class="mini">Бренд фиксирован для этого калькулятора.</div>
+            </div>
+            <div>
+              <label>Тип привода</label>
+              <select id="drive">
+                <option value="PIM">ПИМ (ручной)</option>
+                <option value="ELECTRO" selected>Электро</option>
+                <option value="ELECTRO_RADIO">Электро RADIO</option>
+                <option value="ELECTRO_AVAR">Электро/АВАР</option>
+                <option value="ELECTRO_AVAR_RADIO">Электро/АВАР RADIO</option>
+              </select>
+            </div>
+          </div>
+
+          <div id="blockControls" class="row">
+            <div class="two">
+              <div>
+                <label>Управление</label>
+                <select id="control">
+                  <option value="SWITCH">Клавиша</option>
+                  <option value="SWITCH_RADIO">Клавиша RADIO</option>
+                  <option value="REMOTE">Пульт(ы)</option>
+                </select>
+                <div class="mini">Совместимость: RADIO → клавиша RADIO; обычный электро → клавиша.</div>
+              </div>
+              <div>
+                <label>Количество пультов (если выбрано "Пульт")</label>
+                <input type="number" id="remoteQty" value="1" min="0" step="1" />
+              </div>
+            </div>
+          </div>
+
+          <div id="blockManual" class="row" style="display:none">
+            <div class="two">
+              <div>
+                <label>Запирание (обязательно при ПИМ)</label>
+                <select id="manualLock">
+                  <option value="LATCH" selected>Щеколда + ручки</option>
+                  <option value="LOCK">Замок + ручки</option>
+                </select>
+              </div>
+              <div>
+                <label>Кол-во комплектов механики</label>
+                <input type="number" id="manualLockQty" value="1" min="1" step="1" />
+              </div>
+            </div>
+          </div>
+
+          <div class="two">
+            <div>
+              <label>Монтаж</label>
+              <select id="installation">
+                <option value="SEPARATE" selected>Монтаж отдельно</option>
+                <option value="INCLUDE_10">Включить монтаж (+10%)</option>
+              </select>
+            </div>
+            <div>
+              <label>Скидка / наценка, %</label>
+              <input type="number" id="discountPct" value="0" step="0.1" />
+              <div class="mini">Отрицательное значение = скидка (например, -25). Положительное = наценка (например, +10).</div>
+            </div>
+          </div>
+
+          <div class="sep"></div>
+
+          <div class="chips" id="quickStats"></div>
+
+          <div class="sep"></div>
+
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button class="btn small" id="btnKP">Сформировать текст КП</button>
+            <button class="btn small" id="btnCopy">Скопировать</button>
+          </div>
+          <div style="margin-top:10px;">
+            <label>Текст КП</label>
+            <textarea id="kpText" class="mono" placeholder="Нажмите «Сформировать текст КП»"></textarea>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- FULL WIDTH: RESULT -->
+    <section class="card" style="grid-column:1 / -1;">
+      <div class="hd">
+        <div>
+          <div style="font-weight:900">Расчёт</div>
+          <div class="mini">Показаны итоговые суммы по полотнам и общий итог. Детализация скрыта.</div>
+        </div>
+      </div>
+      <div class="bd">
+        <div style="overflow:auto; border:1px solid var(--line); border-radius:14px;">
+          <table id="tbl">
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Проём (Ш×В)</th>
+                <th>Монтаж (Ш/В)</th>
+                <th>Габарит полотна (Ш×В)</th>
+                <th class="right">Стоимость полотна</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+            <tfoot>
+              <tr>
+                <th colspan="4" class="right">Итого изделия</th>
+                <th class="right" id="totalProducts">—</th>
+              </tr>
+              <tr>
+                <th colspan="4" class="right">Монтаж</th>
+                <th class="right" id="totalInstall">—</th>
+              </tr>
+              <tr>
+                <th colspan="4" class="right">Скидка / наценка</th>
+                <th class="right" id="totalDiscount">—</th>
+              </tr>
+              <tr>
+                <th colspan="4" class="right">ИТОГО</th>
+                <th class="right" id="grandTotal">—</th>
+              </tr>
+            </tfoot>
+          </table>
+        </div>
+      </div>
+    </section>
+
+  </div>
+</main>
+
+<script>
+/**
+ * ARTALICO — калькулятор для дилеров
+ * Важно:
+ * - Никаких ссылок/объяснений “почему цена” — дилеру важен итог.
+ * - Накладной по высоте увеличивает высоту полотна: Hпол = Hпроёма + короб.
+ * - Короб выбирается по высоте ПОЛОТНА (итерация до стабилизации).
+ * - Двигатель подбирается по весовой категории (округление вверх до десятков) и минимально допустимой категории:
+ *   если вес_ступень <= 40 → используем 40 (по умолчанию), иначе = вес_ступень.
+ * - Приёмник НЕ добавляется.
+ */
+
+/** ====== ПРАЙС (внутренний; дилеру не показываем) ====== */
+const PRICE = {
+  canvasPerM2: 6900,
+  weightPerM2: 5.5,
+
+  guidesPerM: 1922,
+  boxPerM:    {205: 3861, 250: 4876, 300: 5222},
+  coverPerM:  {205: 4158, 250: 4301, 300: 5775},
+  shaftPerM:  {60: 1463, 70: 2611},
+  capsule:    {60: 538,  70: 1755},
+  rings:      {60: 0,    70: 0},
+
+  remote: 4400,
+  switch: 2200,
+  switchRadio: 3300,
+
+  pim: 3870,
+  latchHandles: 252,
+  lockHandles: 1900,
+
+  motors: {
+    ARTALICO: {
+      ELECTRO:            {10:9000, 20:9500, 30:9800, 40:10000, 50:11000, 60:12000, 70:13000, 80:14000},
+      ELECTRO_RADIO:      {10:10500,20:11000,30:11600,40:12267,50:13000,60:13500,70:14500,80:15500},
+      ELECTRO_AVAR:       {10:11500,20:12000,30:12600,40:13200,50:14200,60:15200,70:16200,80:17200},
+      ELECTRO_AVAR_RADIO: {10:13000,20:13600,30:14200,40:14800,50:15800,60:16800,70:17800,80:18800},
+    }
+  },
+
+  boxByHeightMm: (hMm) => {
+    if (hMm < 1700) return 205;
+    if (hMm <= 2750) return 250;
+    return 300;
+  },
+
+  shaftByWidthMm: (wMm) => (wMm <= 3000 ? 60 : 70),
+};
+
+const elItems = document.getElementById('items');
+const btnAdd = document.getElementById('btnAdd');
+const btnClear = document.getElementById('btnClear');
+const btnCalc = document.getElementById('btnCalc');
+const btnKP = document.getElementById('btnKP');
+const btnCopy = document.getElementById('btnCopy');
+
+const elDrive = document.getElementById('drive');
+const elControl = document.getElementById('control');
+const elRemoteQty = document.getElementById('remoteQty');
+const elInstallation = document.getElementById('installation');
+const elDiscountPct = document.getElementById('discountPct');
+
+const blockControls = document.getElementById('blockControls');
+const blockManual = document.getElementById('blockManual');
+const elManualLock = document.getElementById('manualLock');
+const elManualLockQty = document.getElementById('manualLockQty');
+
+const tblBody = document.querySelector('#tbl tbody');
+const totalProducts = document.getElementById('totalProducts');
+const totalInstall = document.getElementById('totalInstall');
+const totalDiscount = document.getElementById('totalDiscount');
+const grandTotal = document.getElementById('grandTotal');
+
+const quickStats = document.getElementById('quickStats');
+const kpText = document.getElementById('kpText');
+
+let rows = [];
+
+function fmtRub(x){
+  if (!isFinite(x)) return '—';
+  return new Intl.NumberFormat('ru-RU').format(Math.round(x)) + ' ₽';
+}
+function fmt2(x){ return (Math.round(x*100)/100).toFixed(2); }
+
+function createRow(){
+  const id = crypto.randomUUID();
+  return { id, w: 3200, h: 2400, mountW: 'EMBED', mountH: 'EMBED' };
+}
+
+function mountWLabel(v){
+  if (v === 'OVER1') return '1 шина накл.';
+  if (v === 'OVER2') return '2 шины накл.';
+  return 'встроенный';
+}
+function mountHLabel(v){ return v === 'OVER' ? 'накладной' : 'встроенный'; }
+function driveLabel(v){
+  if (v === 'PIM') return 'ПИМ (ручной)';
+  if (v === 'ELECTRO') return 'Электро';
+  if (v === 'ELECTRO_RADIO') return 'Электро RADIO';
+  if (v === 'ELECTRO_AVAR') return 'Электро/АВАР';
+  if (v === 'ELECTRO_AVAR_RADIO') return 'Электро/АВАР RADIO';
+  return v;
+}
+
+function rowNode(r, idx){
+  const div = document.createElement('div');
+  div.className = 'card';
+  div.style.marginBottom = '12px';
+  div.innerHTML = `
+    <div class="hd">
+      <div style="display:flex; gap:10px; align-items:baseline;">
+        <div style="font-weight:900;">Полотно ${idx+1}</div>
+        <div class="mini muted">ID: <span class="mono">${r.id.slice(0,8)}</span></div>
+      </div>
+      <button class="btn small danger" data-act="del">Удалить</button>
+    </div>
+    <div class="bd">
+      <div class="four">
+        <div>
+          <label>Ширина проёма, мм</label>
+          <input type="number" min="800" max="5000" step="1" value="${r.w}" data-k="w" />
+        </div>
+        <div>
+          <label>Высота проёма, мм</label>
+          <input type="number" min="800" max="5000" step="1" value="${r.h}" data-k="h" />
+        </div>
+        <div>
+          <label>Монтаж по ширине</label>
+          <select data-k="mountW">
+            <option value="EMBED" ${r.mountW==='EMBED'?'selected':''}>Встроенный</option>
+            <option value="OVER1" ${r.mountW==='OVER1'?'selected':''}>1 шина накладная</option>
+            <option value="OVER2" ${r.mountW==='OVER2'?'selected':''}>2 шины накладные</option>
+          </select>
+        </div>
+        <div>
+          <label>Монтаж по высоте</label>
+          <select data-k="mountH">
+            <option value="EMBED" ${r.mountH==='EMBED'?'selected':''}>Встроенный</option>
+            <option value="OVER" ${r.mountH==='OVER'?'selected':''}>Накладной</option>
+          </select>
+        </div>
+      </div>
+    </div>
+  `;
+
+  div.querySelector('[data-act="del"]').addEventListener('click', () => {
+    rows = rows.filter(x => x.id !== r.id);
+    renderRows();
+    calculate();
+  });
+
+  div.querySelectorAll('input,select').forEach(inp => {
+    inp.addEventListener('input', () => {
+      const k = inp.getAttribute('data-k');
+      if (!k) return;
+      if (inp.tagName === 'SELECT') r[k] = inp.value;
+      else r[k] = Number(inp.value || 0);
+      calculate();
+    });
+  });
+
+  return div;
+}
+
+function renderRows(){
+  elItems.innerHTML = '';
+  rows.forEach((r, i) => elItems.appendChild(rowNode(r, i)));
+}
+
+btnAdd.addEventListener('click', () => {
+  rows.push(createRow());
+  renderRows();
+  calculate();
+});
+btnClear.addEventListener('click', () => {
+  rows = [createRow()];
+  renderRows();
+  calculate();
+});
+
+function syncControlsVisibility(){
+  const drive = elDrive.value;
+  const isManual = drive === 'PIM';
+  blockManual.style.display = isManual ? '' : 'none';
+  blockControls.style.display = isManual ? 'none' : '';
+
+  const isRadio = (drive === 'ELECTRO_RADIO' || drive === 'ELECTRO_AVAR_RADIO');
+
+  // совместимость управления
+  [...elControl.options].forEach(o => o.disabled = false);
+  if (isRadio){
+    if (elControl.value === 'SWITCH') elControl.value = 'SWITCH_RADIO';
+    elControl.querySelector('option[value="SWITCH"]').disabled = true;
+  } else {
+    if (elControl.value === 'SWITCH_RADIO') elControl.value = 'SWITCH';
+    elControl.querySelector('option[value="SWITCH_RADIO"]').disabled = true;
+  }
+
+  const isRemote = elControl.value === 'REMOTE';
+  elRemoteQty.disabled = !isRemote;
+  if (!isRemote) elRemoteQty.value = 1;
+}
+
+elDrive.addEventListener('change', () => { syncControlsVisibility(); calculate(); });
+elControl.addEventListener('change', () => { syncControlsVisibility(); calculate(); });
+elRemoteQty.addEventListener('input', calculate);
+elInstallation.addEventListener('change', calculate);
+elDiscountPct.addEventListener('input', calculate);
+elManualLock.addEventListener('change', calculate);
+elManualLockQty.addEventListener('input', calculate);
+
+btnCalc.addEventListener('click', calculate);
+
+function roundUpTo10(x){
+  if (!isFinite(x) || x <= 0) return 0;
+  return Math.ceil(x/10)*10;
+}
+function widthByMount(widthOpeningMm, mountW){
+  if (mountW === 'OVER1') return widthOpeningMm + 75;
+  if (mountW === 'OVER2') return widthOpeningMm + 150;
+  return widthOpeningMm;
+}
+function boxIterated(heightOpeningMm, mountH){
+  if (mountH !== 'OVER'){
+    const box = PRICE.boxByHeightMm(heightOpeningMm);
+    return {box, leafH: heightOpeningMm};
+  }
+  let box = PRICE.boxByHeightMm(heightOpeningMm);
+  let leafH = heightOpeningMm + box;
+  for (let i=0; i<3; i++){
+    const nextBox = PRICE.boxByHeightMm(leafH);
+    if (nextBox === box) break;
+    box = nextBox;
+    leafH = heightOpeningMm + box;
+  }
+  return {box, leafH};
+}
+function getMotorCategoryMin(weightStep){
+  if (weightStep <= 40) return 40;
+  return weightStep;
+}
+function selectMotorPrice(brand, driveKey, minCat){
+  const map = PRICE.motors?.[brand]?.[driveKey] || {};
+  const keys = Object.keys(map).map(Number).filter(n => !isNaN(n)).sort((a,b)=>a-b);
+  for (const k of keys){
+    if (k >= minCat) return {cat:k, price: map[k]};
+  }
+  const last = keys[keys.length-1];
+  return {cat: last || minCat, price: last ? map[last] : 0};
+}
+function driveKey(){
+  const v = elDrive.value;
+  if (v === 'ELECTRO') return 'ELECTRO';
+  if (v === 'ELECTRO_RADIO') return 'ELECTRO_RADIO';
+  if (v === 'ELECTRO_AVAR') return 'ELECTRO_AVAR';
+  if (v === 'ELECTRO_AVAR_RADIO') return 'ELECTRO_AVAR_RADIO';
+  return 'PIM';
+}
+
+function calculate(){
+  syncControlsVisibility();
+  if (!rows.length) return;
+
+  const brand = 'ARTALICO';
+  const drive = elDrive.value;
+  const driveK = driveKey();
+  const control = elControl.value;
+  const remoteQty = Math.max(0, Math.floor(Number(elRemoteQty.value || 0)));
+  const installation = elInstallation.value;
+
+  const discountPct = Number(elDiscountPct.value || 0); // может быть отрицательная или положительная
+  const discountK = 1 + (discountPct / 100);
+
+  const isManual = drive === 'PIM';
+
+  let sumProducts = 0;
+  let sumArea = 0;
+  let sumWeight = 0;
+
+  tblBody.innerHTML = '';
+
+  const itemsSummary = [];
+
+  rows.forEach((r, idx) => {
+    const wOpen = Number(r.w || 0);
+    const hOpen = Number(r.h || 0);
+
+    const wLeaf = widthByMount(wOpen, r.mountW);
+    const {box, leafH} = boxIterated(hOpen, r.mountH);
+
+    const shaft = PRICE.shaftByWidthMm(wLeaf);
+
+    // площадь/вес (скрыто)
+    const area = (wLeaf * leafH) / 1_000_000;
+    const weight = area * PRICE.weightPerM2;
+    const weightStep = roundUpTo10(weight);
+    const motorMinCat = getMotorCategoryMin(weightStep);
+
+    // расчёт себестоимости изделия (внутренний)
+    const wM = wLeaf / 1000;
+    const hM = leafH / 1000;
+
+    const canvasCost = area * PRICE.canvasPerM2;
+    const guidesCost = (hM * 2) * PRICE.guidesPerM;
+    const boxCost = (PRICE.boxPerM[box] || 0) * wM;
+    const coverCost = (PRICE.coverPerM[box] || 0) * wM;
+    const shaftCost = (PRICE.shaftPerM[shaft] || 0) * wM;
+    const capsuleCost = (PRICE.capsule[shaft] || 0);
+    const ringsCost = (PRICE.rings[shaft] || 0);
+
+    let driveCost = 0;
+    let controlCost = 0;
+
+    if (isManual){
+      const lockQty = Math.max(1, Math.floor(Number(elManualLockQty.value || 1)));
+      const lockType = elManualLock.value;
+      const lockUnit = (lockType === 'LOCK') ? PRICE.lockHandles : PRICE.latchHandles;
+      driveCost = PRICE.pim + lockUnit * lockQty;
+      controlCost = 0;
+    } else {
+      const pick = selectMotorPrice(brand, driveK, motorMinCat);
+      driveCost = pick.price || 0;
+
+      if (control === 'REMOTE'){
+        controlCost = PRICE.remote * remoteQty;
+      } else if (control === 'SWITCH_RADIO'){
+        controlCost = PRICE.switchRadio;
+      } else {
+        controlCost = PRICE.switch;
+      }
+    }
+
+    let itemSum = canvasCost + guidesCost + boxCost + coverCost + shaftCost + capsuleCost + ringsCost + driveCost + controlCost;
+
+    sumProducts += itemSum;
+    sumArea += area;
+    sumWeight += weight;
+
+    itemsSummary.push({
+      idx: idx+1,
+      wOpen, hOpen, wLeaf, leafH,
+      mountW: r.mountW, mountH: r.mountH,
+      area, weight, weightStep,
+      itemSum
+    });
+
+    const tr = document.createElement('tr');
+    tr.innerHTML = `
+      <td>${idx+1}</td>
+      <td class="mono">${wOpen}×${hOpen}</td>
+      <td class="muted">${mountWLabel(r.mountW)} / ${mountHLabel(r.mountH)}</td>
+      <td class="mono">${wLeaf}×${leafH}</td>
+      <td class="right"><b>${fmtRub(itemSum)}</b></td>
+    `;
+    tblBody.appendChild(tr);
+  });
+
+  const installSum = (installation === 'INCLUDE_10') ? (sumProducts * 0.10) : 0;
+  const subtotal = sumProducts + installSum;
+
+  const discountedTotal = subtotal * discountK;
+  const discountValue = discountedTotal - subtotal; // может быть отрицательным
+
+  totalProducts.textContent = fmtRub(sumProducts);
+  totalInstall.textContent = installation === 'INCLUDE_10' ? fmtRub(installSum) : 'Отдельно';
+  totalDiscount.textContent = (discountPct === 0) ? '—' : `${discountPct.toFixed(1)}% (${fmtRub(discountValue)})`;
+  grandTotal.textContent = fmtRub(discountedTotal);
+
+  // chips
+  quickStats.innerHTML = '';
+  const controlName =
+    isManual ? (elManualLock.value === 'LOCK' ? 'Замок + ручки' : 'Щеколда + ручки') :
+    (control === 'REMOTE' ? `Пульт(ы) × ${remoteQty}` : (control === 'SWITCH_RADIO' ? 'Клавиша RADIO' : 'Клавиша'));
+
+  const chips = [
+    ['Полотен', rows.length],
+    ['Площадь, м²', fmt2(sumArea)],
+    ['Вес, кг', fmt2(sumWeight)],
+    ['Привод', driveLabel(drive)],
+    ['Управление', controlName],
+    ['Монтаж', installation === 'INCLUDE_10' ? '+10%' : 'отдельно'],
+    ['Скидка/наценка', `${discountPct.toFixed(1)}%`],
+  ];
+  chips.forEach(([k,v]) => {
+    const c = document.createElement('div');
+    c.className = 'chip';
+    c.innerHTML = `<span class="muted">${k}:</span> <b>${v}</b>`;
+    quickStats.appendChild(c);
+  });
+
+  window.__lastCalc = {itemsSummary, sumProducts, installSum, subtotal, discountPct, discountValue, discountedTotal, drive, controlName, installation};
+}
+
+btnKP.addEventListener('click', () => {
+  const c = window.__lastCalc;
+  if (!c){ kpText.value = 'Сначала нажмите «Пересчитать».'; return; }
+
+  const lines = [];
+  lines.push(`Коммерческое предложение (предварительный расчёт)`);
+  lines.push(`ARTALICO — калькулятор для дилеров`);
+  lines.push('');
+  lines.push(`Привод: ${driveLabel(c.drive)}`);
+  lines.push(`Управление: ${c.controlName}`);
+  lines.push(`Монтаж: ${c.installation === 'INCLUDE_10' ? 'включён (+10%)' : 'отдельно'}`);
+  if (Math.abs(c.discountPct) > 0){
+    lines.push(`Скидка/наценка: ${c.discountPct.toFixed(1)}%`);
+  }
+  lines.push('');
+  lines.push(`Полотна:`);
+  c.itemsSummary.forEach(it => {
+    lines.push(`${it.idx}) Проём ${it.wOpen}×${it.hOpen} мм; монтаж ${mountWLabel(it.mountW)}/${mountHLabel(it.mountH)}; габарит полотна ${it.wLeaf}×${it.leafH} мм — ${fmtRub(it.itemSum)}`);
+  });
+  lines.push('');
+  lines.push(`Итого изделия: ${fmtRub(c.sumProducts)}`);
+  if (c.installation === 'INCLUDE_10'){
+    lines.push(`Монтаж (+10%): ${fmtRub(c.installSum)}`);
+  } else {
+    lines.push(`Монтаж: отдельно`);
+  }
+  if (Math.abs(c.discountPct) > 0){
+    lines.push(`Скидка/наценка: ${c.discountPct.toFixed(1)}% (${fmtRub(c.discountValue)})`);
+  }
+  lines.push(`ИТОГО: ${fmtRub(c.discountedTotal)}`);
+  lines.push('');
+  lines.push(`Примечание: расчёт ориентировочный. Финальная комплектация и стоимость уточняются по ТЗ/замеру.`);
+
+  kpText.value = lines.join('\n');
+});
+
+btnCopy.addEventListener('click', async () => {
+  try{
+    await navigator.clipboard.writeText(kpText.value || '');
+    btnCopy.textContent = 'Скопировано ✓';
+    setTimeout(()=>btnCopy.textContent='Скопировать', 900);
+  }catch(e){
+    btnCopy.textContent = 'Не удалось';
+    setTimeout(()=>btnCopy.textContent='Скопировать', 900);
+  }
+});
+
+function renderInit(){
+  rows = [createRow()];
+  renderRows();
+  syncControlsVisibility();
+  calculate();
+}
+
+renderInit();
+</script>
+</body>
+</html>
