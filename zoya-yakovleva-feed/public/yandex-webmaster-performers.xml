@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<yml_catalog date="2026-04-26T19:30">
+  <shop>
+    <name>Zoya Yakovleva</name>
+    <company>Зоя Яковлева</company>
+    <url>https://zoya-yakovleva.ru/</url>
+    <email>zoya-yakovleva@narod.ru</email>
+    <currencies>
+      <currency id="RUR" rate="1"/>
+    </currencies>
+    <categories>
+      <category id="1">Исполнитель</category>
+      <category id="23" parentId="1">Фото, видео, аудио</category>
+    </categories>
+    <sets>
+      <set id="pregnancy-photo-moscow">
+        <name>Фотосессия беременности в Москве</name>
+        <url>https://zoya-yakovleva.ru/fotosessia-beremennykh-tsena-moskva</url>
+      </set>
+    </sets>
+    <offers>
+      <offer id="zoya-yakovleva-pregnancy-photo">
+        <name>Зоя Яковлева</name>
+        <url>https://zoya-yakovleva.ru/fotosessia-beremennykh-tsena-moskva</url>
+        <price from="true">25000</price>
+        <currencyId>RUR</currencyId>
+        <categoryId>23</categoryId>
+        <set-ids>pregnancy-photo-moscow</set-ids>
+        <picture>https://static-cdn4-2.vigbo.tech/u18795/23503/logo/u-5c93940a076b39c6f1c99fd85d0f1f68.jpg</picture>
+        <description>Фотограф беременности в Москве. Фотосессии для беременных в студии, на циклораме, в интерьерных залах, на улице или дома. В пакетах есть аренда зала, одежда из коллекции, ретушь и цветокоррекция.</description>
+        <sales_notes>Стоимость от 25000 рублей. Участие мужа и детей возможно без доплаты в рамках фотосессии беременности.</sales_notes>
+        <param name="Рейтинг">4.6</param>
+        <param name="Число отзывов">27</param>
+        <param name="Годы опыта">15</param>
+        <param name="Регион">Москва</param>
+        <param name="Конверсия">1</param>
+        <param name="Ссылка на телефон">tel:+79055529581</param>
+        <param name="Ссылка на чат">https://t.me/photo_yakovleva</param>
+        <param name="Ссылка на создание заказа">https://t.me/photo_yakovleva</param>
+        <param name="Ссылка на профиль исполнителя">https://zoya-yakovleva.ru/</param>
+        <param name="Организация">true</param>
+        <param name="Выполняется удаленно">false</param>
+        <param name="Выполняется по адресу исполнителя">true</param>
+        <param name="Выполняется по адресу заказчика">true</param>
+        <param name="Бригада">false</param>
+        <param name="Об исполнителе">Зоя Яковлева больше 15 лет снимает беременность, семьи и детей в Москве. Перед съемкой помогает выбрать студию, подготовить образы и одежду, подсказывает в кадре и внимательно работает с ретушью.</param>
+        <param name="Другая услуга исполнителя - 1">Фотосессия беременности Премиум — 55000 рублей</param>
+        <param name="Другая услуга исполнителя - 2">Фотосессия беременности Комфорт — 37000 рублей</param>
+        <param name="Другая услуга исполнителя - 3">Фотосессия беременности Лайт — 25000 рублей</param>
+        <param name="Другая услуга исполнителя - 4">Макияж и укладка для фотосессии — 5000 рублей</param>
+        <param name="Другая услуга исполнителя - 5">Срочная выдача фотографий — 5000 рублей</param>
+      </offer>
+    </offers>
+  </shop>
+</yml_catalog>
